@@ -1,7 +1,7 @@
 id: avalancheforecast
 name: Avalanche Forecast
 summary: Official GNFAC avalanche danger
-desc: Shows the official GNFAC danger rating, warning status, issue and validity times for a selected forecast zone, and points to the full center forecast.
+desc: Shows the official GNFAC danger rating, warning status, and issue and validity times for a selected forecast zone.
 author: Tronbyt Community
 fileName: avalanche_forecast.star
 packageName: avalancheforecast

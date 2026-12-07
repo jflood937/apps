@@ -154,7 +154,7 @@ def main(config):
 
     if canvas.is2x():
         children = [
-            render.Text("AVALANCHE FORECAST", font = "5x8", color = "#ffffff"),
+            render.Text("AVALANCHE", font = "5x8", color = "#ffffff"),
             render.Text(zone_name.upper(), font = "5x8", color = "#ffffff"),
             render.Text(rating, font = "terminus-16", color = color),
             render.Text(issued_label(props), font = "5x8", color = "#ffffff"),
@@ -162,7 +162,6 @@ def main(config):
         ]
         if warning:
             children.append(render.Text(warning, font = "5x8", color = "#ff3333"))
-        children.append(render.Text("FULL FORECAST: MTAVALANCHE.COM", font = "tom-thumb", color = "#cccccc"))
         return render.Root(
             child = render.Column(children = children, main_align = "center", cross_align = "center"),
         )
@@ -175,8 +174,6 @@ def main(config):
     ]
     if warning:
         children.append(render.Text("WARNING - CHECK FORECAST", font = "tom-thumb", color = "#ff3333"))
-    else:
-        children.append(render.Text("MTAVALANCHE.COM", font = "tom-thumb", color = "#cccccc"))
     return render.Root(
         child = render.Column(children = children, main_align = "center", cross_align = "center"),
     )
