@@ -1,0 +1,23 @@
+# Avalanche Forecast
+
+This app uses the National Avalanche Center's documented public API, filtered
+to the Gallatin National Forest Avalanche Center (GNFAC) forecast zones. During
+setup, choose one of the eight GNFAC zones from the list.
+
+The API supplies each zone's current danger level, validity dates, danger color,
+warning metadata, and general travel advice. It does not supply the full zone
+forecast's avalanche problems, aspects, likelihood, size, elevation breakdown,
+weather discussion, or forecaster discussion. Those details remain on the
+official [GNFAC forecast page](https://www.mtavalanche.com/avalanche-forecast).
+
+The display is a quick status summary, not a trip-planning tool. Read the full
+current forecast and make your own terrain and weather assessment before
+entering backcountry terrain. Forecasts apply to the forecast zone and stated
+validity period, not to every slope or route.
+
+Data source: [Avalanche.org Public API](https://github.com/NationalAvalancheCenter/Avalanche.org-Public-API-Docs).
+
+For local troubleshooting, enable the **Debug logging** configuration toggle
+or render with `debug=true`. Pixlet logs the request URL and selected zone,
+response status/content type/body length, a short response prefix, returned
+zone IDs/names, and the selected zone's danger/expiry fields.

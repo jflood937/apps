@@ -1,0 +1,14 @@
+id: avalancheforecast
+name: Avalanche Forecast
+summary: Official GNFAC avalanche danger
+desc: Shows the official avalanche danger rating, travel advice, validity, and source link for a selected GNFAC forecast zone. The full forecast remains on the avalanche center website.
+author: Tronbyt Community
+fileName: avalanche_forecast.star
+packageName: avalancheforecast
+recommendedInterval: 30
+supports2x: true
+category: weather
+tags:
+  - avalanche
+  - backcountry
+  - weather
