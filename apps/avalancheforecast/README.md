@@ -17,6 +17,10 @@ validity period, not to every slope or route.
 
 Data source: [Avalanche.org Public API](https://github.com/NationalAvalancheCenter/Avalanche.org-Public-API-Docs).
 
+The display prioritizes the issue time, expiration, danger rating, and warning
+status. The API's travel advice is general advice for the danger rating rather
+than zone-specific guidance, so it is not shown on the compact display.
+
 For local troubleshooting, enable the **Debug logging** configuration toggle
 or render with `debug=true`. Pixlet logs the request URL and selected zone,
 response status/content type/body length, a short response prefix, returned

@@ -53,10 +53,13 @@ def fetch_zone(zone_id, debug = False):
             ))
         if feature_id == zone_id:
             if debug:
-                print("avalancheforecast: matched zone=%s danger_level=%s end_date=%s" % (
+                print("avalancheforecast: matched zone=%s danger_level=%s start_date=%s end_date=%s off_season=%s link=%s" % (
                     properties.get("name", "missing"),
                     properties.get("danger_level", "missing"),
+                    properties.get("start_date", "missing"),
                     properties.get("end_date", "missing"),
+                    properties.get("off_season", "missing"),
+                    properties.get("link", "missing"),
                 ))
             return properties
 
@@ -84,11 +87,14 @@ def danger_label(props):
     level = props.get("danger_level", -1)
     danger = props.get("danger", "no rating")
     if level < 1 or level > 5:
-        return "NO CURRENT RATING"
+        return "NO RATING"
     return "%d %s" % (level, danger.upper())
 
 
 def validity_label(props, compact = False):
+    if props.get("off_season", False):
+        return "OFF SEASON"
+
     end_date = props.get("end_date")
     if not end_date:
         return "VALIDITY NOT PROVIDED"
@@ -102,7 +108,17 @@ def validity_label(props, compact = False):
         return "FORECAST EXPIRED"
     if compact:
         return "ENDS %s" % end_time.format("Jan 2")
-    return "UNTIL %s %s" % (end_time.format("Mon Jan 2"), end_time.format("3:04 PM"))
+    return "THRU %s %s" % (end_time.format("Jan 2"), end_time.format("3:04 PM"))
+
+
+def issued_label(props):
+    start_date = props.get("start_date")
+    if not start_date:
+        return "ISSUE TIME NOT PROVIDED"
+
+    zone = props.get("timezone", "UTC")
+    issue_time = time.parse_time(start_date, "2006-01-02T15:04:05", zone)
+    return "ISSUED %s" % issue_time.format("Jan 2 3:04 PM")
 
 
 def warning_label(warning):
@@ -128,31 +144,31 @@ def main(config):
 
     zone_name = props.get("name", "Avalanche Forecast")
     validity = validity_label(props)
-    if validity == "FORECAST EXPIRED" or validity == "VALIDITY NOT PROVIDED":
-        rating = "NO CURRENT RATING"
+    if validity == "FORECAST EXPIRED" or validity == "VALIDITY NOT PROVIDED" or validity == "OFF SEASON":
+        rating = "NO RATING"
         color = "#888888"
     else:
         rating = danger_label(props)
         color = danger_color(props)
     warning = warning_label(props.get("warning"))
-    advice = props.get("travel_advice", "")
 
     if canvas.is2x():
         children = [
+            render.Text("AVALANCHE FORECAST", font = "5x8", color = "#ffffff"),
             render.Text(zone_name.upper(), font = "5x8", color = "#ffffff"),
             render.Text(rating, font = "terminus-16", color = color),
+            render.Text(issued_label(props), font = "5x8", color = "#ffffff"),
             render.Text(validity, font = "5x8", color = "#ffffff"),
         ]
         if warning:
             children.append(render.Text(warning, font = "5x8", color = "#ff3333"))
-        if advice:
-            children.append(render.WrappedText(advice, font = "5x8", color = "#ffffff"))
         children.append(render.Text("FULL FORECAST: MTAVALANCHE.COM", font = "tom-thumb", color = "#cccccc"))
         return render.Root(
             child = render.Column(children = children, main_align = "center", cross_align = "center"),
         )
 
     children = [
+        render.Text("AVALANCHE", font = "tom-thumb", color = "#ffffff"),
         render.Text(compact_zone_name(zone_name), font = "tom-thumb", color = "#ffffff"),
         render.Text(rating, font = "5x8", color = color),
         render.Text(validity_label(props, compact = True), font = "tom-thumb", color = "#ffffff"),
@@ -160,7 +176,7 @@ def main(config):
     if warning:
         children.append(render.Text("WARNING - CHECK FORECAST", font = "tom-thumb", color = "#ff3333"))
     else:
-        children.append(render.Text("READ FULL FORECAST: MTAVALANCHE.COM", font = "tom-thumb", color = "#cccccc"))
+        children.append(render.Text("MTAVALANCHE.COM", font = "tom-thumb", color = "#cccccc"))
     return render.Root(
         child = render.Column(children = children, main_align = "center", cross_align = "center"),
     )
