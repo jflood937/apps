@@ -131,7 +131,26 @@ def warning_label(warning):
 
 def render_message(message):
     return render.Root(
-        child = render.WrappedText(message, font = "tb-8", color = "#ffffff"),
+        child = render.Box(
+            width = canvas.width(),
+            height = canvas.height(),
+            child = render.WrappedText(message, font = "tb-8", color = "#ffffff"),
+        ),
+    )
+
+
+def render_centered_column(children):
+    return render.Root(
+        child = render.Box(
+            width = canvas.width(),
+            height = canvas.height(),
+            child = render.Column(
+                children = children,
+                main_align = "center",
+                cross_align = "center",
+                expanded = True,
+            ),
+        ),
     )
 
 
@@ -162,9 +181,7 @@ def main(config):
         ]
         if warning:
             children.append(render.Text(warning, font = "5x8", color = "#ff3333"))
-        return render.Root(
-            child = render.Column(children = children, main_align = "center", cross_align = "center"),
-        )
+        return render_centered_column(children)
 
     children = [
         render.Text("AVALANCHE", font = "tom-thumb", color = "#ffffff"),
@@ -174,9 +191,7 @@ def main(config):
     ]
     if warning:
         children.append(render.Text("WARNING - CHECK FORECAST", font = "tom-thumb", color = "#ff3333"))
-    return render.Root(
-        child = render.Column(children = children, main_align = "center", cross_align = "center"),
-    )
+    return render_centered_column(children)
 
 
 def get_schema():
