@@ -8,6 +8,7 @@ GNFAC_MAP_LAYER_URL = "https://api.avalanche.org/v2/public/products/map-layer/GN
 # Zone IDs are the stable identifiers published by Avalanche.org's documented
 # public map-layer API. Keep the visible names aligned with the official feed.
 ZONES = [
+    schema.Option(display = "Test mode (no area selected)", value = ""),
     schema.Option(display = "Bridger Range", value = "2819"),
     schema.Option(display = "Cooke City", value = "2827"),
     schema.Option(display = "Island Park", value = "2826"),
@@ -16,6 +17,14 @@ ZONES = [
     schema.Option(display = "Northern Madison Range", value = "2822"),
     schema.Option(display = "Southern Gallatin Range", value = "2824"),
     schema.Option(display = "Southern Madison Range", value = "2823"),
+]
+
+DANGER_WORDS = [
+    ("LOW", "#00cc00"),
+    ("MODERATE", "#ffff00"),
+    ("CONSIDERABLE", "#ff9900"),
+    ("HIGH", "#ff2222"),
+    ("EXTREME", "#ffffff"),
 ]
 
 
@@ -83,20 +92,12 @@ def compact_zone_name(name):
     return names.get(name, name.upper())
 
 
-def danger_parts(props):
+def danger_label(props):
     level = props.get("danger_level", -1)
     danger = props.get("danger", "no rating")
     if level < 1 or level > 5:
-        return ("", "NO RATING")
-    return (str(int(level)), danger.upper())
-
-
-def compact_danger_label(level, danger):
-    if not level:
-        return danger
-    if danger == "CONSIDERABLE":
-        danger = "CONSID."
-    return "%s %s" % (level, danger)
+        return "NO RATING"
+    return danger.upper()
 
 
 def validity_label(props, compact = False):
@@ -149,22 +150,52 @@ def render_message(message):
 
 def render_centered_column(children):
     return render.Root(
-        child = render.Box(
-            width = canvas.width(),
-            height = canvas.height(),
-            child = render.Column(
-                children = children,
-                main_align = "center",
-                cross_align = "center",
-                expanded = True,
-            ),
+        child = centered_column_widget(children),
+    )
+
+
+def centered_column_widget(children):
+    return render.Box(
+        width = canvas.width(),
+        height = canvas.height(),
+        child = render.Column(
+            children = children,
+            main_align = "center",
+            cross_align = "center",
+            expanded = True,
         ),
     )
 
 
+def render_test_mode():
+    frames = []
+    for danger, color in DANGER_WORDS:
+        if canvas.is2x():
+            children = [
+                render.Text("AVALANCHE", font = "5x8", color = "#ffffff"),
+                render.Text("TEST MODE", font = "5x8", color = "#ffffff"),
+                render.Text(danger, font = "terminus-16", color = color),
+            ]
+        else:
+            children = [
+                render.Text("AVALANCHE", font = "tom-thumb", color = "#ffffff"),
+                render.Text("TEST MODE", font = "tom-thumb", color = "#ffffff"),
+                render.Text(danger, font = "5x8", color = color),
+            ]
+        frames.append(centered_column_widget(children))
+
+    return render.Root(
+        delay = 2000,
+        child = render.Animation(children = frames),
+    )
+
+
 def main(config):
-    zone_id = config.get("zone", "2819")
+    zone_id = config.get("zone", "")
     debug = config.bool("debug", False)
+    if not zone_id:
+        return render_test_mode()
+
     props = fetch_zone(zone_id, debug)
     if not props:
         return render_message("GNFAC forecast unavailable. Check the official forecast site.")
@@ -172,11 +203,10 @@ def main(config):
     zone_name = props.get("name", "Avalanche Forecast")
     validity = validity_label(props)
     if validity == "FORECAST EXPIRED" or validity == "VALIDITY NOT PROVIDED" or validity == "OFF SEASON":
-        danger_level = ""
         danger_name = "NO RATING"
         color = "#888888"
     else:
-        danger_level, danger_name = danger_parts(props)
+        danger_name = danger_label(props)
         color = danger_color(props)
     warning = warning_label(props.get("warning"))
 
@@ -184,13 +214,8 @@ def main(config):
         children = [
             render.Text("AVALANCHE", font = "5x8", color = "#ffffff"),
             render.Text(zone_name.upper(), font = "5x8", color = "#ffffff"),
+            render.Text(danger_name, font = "terminus-16", color = color),
         ]
-        # Keep long danger names on the compact font to prevent edge clipping.
-        if danger_level:
-            children.append(render.Text(danger_level, font = "terminus-16", color = color))
-            children.append(render.Text(danger_name, font = "5x8", color = color))
-        else:
-            children.append(render.Text(danger_name, font = "5x8", color = color))
         children.extend([
             render.Text(issued_label(props), font = "5x8", color = "#ffffff"),
             render.Text(validity, font = "5x8", color = "#ffffff"),
@@ -202,7 +227,7 @@ def main(config):
     children = [
         render.Text("AVALANCHE", font = "tom-thumb", color = "#ffffff"),
         render.Text(compact_zone_name(zone_name), font = "tom-thumb", color = "#ffffff"),
-        render.Text(compact_danger_label(danger_level, danger_name), font = "5x8", color = color),
+        render.Text(danger_name, font = "5x8", color = color),
         render.Text(validity_label(props, compact = True), font = "tom-thumb", color = "#ffffff"),
     ]
     if warning:
@@ -217,9 +242,9 @@ def get_schema():
             schema.Dropdown(
                 id = "zone",
                 name = "Forecast area",
-                desc = "Choose the GNFAC backcountry forecast zone.",
+                desc = "Choose a GNFAC zone. Leave Test mode selected to cycle through the danger words.",
                 icon = "locationDot",
-                default = "2819",
+                default = "",
                 options = ZONES,
             ),
             schema.Toggle(
