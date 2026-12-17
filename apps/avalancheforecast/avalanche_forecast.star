@@ -83,12 +83,20 @@ def compact_zone_name(name):
     return names.get(name, name.upper())
 
 
-def danger_label(props):
+def danger_parts(props):
     level = props.get("danger_level", -1)
     danger = props.get("danger", "no rating")
     if level < 1 or level > 5:
-        return "NO RATING"
-    return "%d %s" % (level, danger.upper())
+        return ("", "NO RATING")
+    return (str(int(level)), danger.upper())
+
+
+def compact_danger_label(level, danger):
+    if not level:
+        return danger
+    if danger == "CONSIDERABLE":
+        danger = "CONSID."
+    return "%s %s" % (level, danger)
 
 
 def validity_label(props, compact = False):
@@ -164,10 +172,11 @@ def main(config):
     zone_name = props.get("name", "Avalanche Forecast")
     validity = validity_label(props)
     if validity == "FORECAST EXPIRED" or validity == "VALIDITY NOT PROVIDED" or validity == "OFF SEASON":
-        rating = "NO RATING"
+        danger_level = ""
+        danger_name = "NO RATING"
         color = "#888888"
     else:
-        rating = danger_label(props)
+        danger_level, danger_name = danger_parts(props)
         color = danger_color(props)
     warning = warning_label(props.get("warning"))
 
@@ -175,10 +184,17 @@ def main(config):
         children = [
             render.Text("AVALANCHE", font = "5x8", color = "#ffffff"),
             render.Text(zone_name.upper(), font = "5x8", color = "#ffffff"),
-            render.Text(rating, font = "terminus-16", color = color),
+        ]
+        # Keep long danger names on the compact font to prevent edge clipping.
+        if danger_level:
+            children.append(render.Text(danger_level, font = "terminus-16", color = color))
+            children.append(render.Text(danger_name, font = "5x8", color = color))
+        else:
+            children.append(render.Text(danger_name, font = "5x8", color = color))
+        children.extend([
             render.Text(issued_label(props), font = "5x8", color = "#ffffff"),
             render.Text(validity, font = "5x8", color = "#ffffff"),
-        ]
+        ])
         if warning:
             children.append(render.Text(warning, font = "5x8", color = "#ff3333"))
         return render_centered_column(children)
@@ -186,7 +202,7 @@ def main(config):
     children = [
         render.Text("AVALANCHE", font = "tom-thumb", color = "#ffffff"),
         render.Text(compact_zone_name(zone_name), font = "tom-thumb", color = "#ffffff"),
-        render.Text(rating, font = "5x8", color = color),
+        render.Text(compact_danger_label(danger_level, danger_name), font = "5x8", color = color),
         render.Text(validity_label(props, compact = True), font = "tom-thumb", color = "#ffffff"),
     ]
     if warning:
