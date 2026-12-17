@@ -8,7 +8,7 @@ GNFAC_MAP_LAYER_URL = "https://api.avalanche.org/v2/public/products/map-layer/GN
 # Zone IDs are the stable identifiers published by Avalanche.org's documented
 # public map-layer API. Keep the visible names aligned with the official feed.
 ZONES = [
-    schema.Option(display = "Test mode (no area selected)", value = ""),
+    schema.Option(display = "Test mode (select a forecast area)", value = "test-mode"),
     schema.Option(display = "Bridger Range", value = "2819"),
     schema.Option(display = "Cooke City", value = "2827"),
     schema.Option(display = "Island Park", value = "2826"),
@@ -191,9 +191,9 @@ def render_test_mode():
 
 
 def main(config):
-    zone_id = config.get("zone", "")
+    zone_id = config.get("zone", "test-mode")
     debug = config.bool("debug", False)
-    if not zone_id:
+    if zone_id == "test-mode":
         return render_test_mode()
 
     props = fetch_zone(zone_id, debug)
@@ -242,9 +242,9 @@ def get_schema():
             schema.Dropdown(
                 id = "zone",
                 name = "Forecast area",
-                desc = "Choose a GNFAC zone. Leave Test mode selected to cycle through the danger words.",
+                desc = "Choose a GNFAC zone to show its forecast, or leave Test mode selected to cycle through the danger words.",
                 icon = "locationDot",
-                default = "",
+                default = "test-mode",
                 options = ZONES,
             ),
             schema.Toggle(

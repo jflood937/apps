@@ -2,9 +2,9 @@
 
 This app uses the National Avalanche Center's documented public API, filtered
 to the Gallatin National Forest Avalanche Center (GNFAC) forecast zones. During
-setup, choose one of the eight GNFAC zones from the list. With no zone selected,
-the app starts in a test mode that cycles through LOW, MODERATE, CONSIDERABLE,
-HIGH, and EXTREME every two seconds. Select a zone to show its live forecast.
+setup, choose one of the eight GNFAC zones from the list. The default **Test
+mode** cycles through LOW, MODERATE, CONSIDERABLE, HIGH, and EXTREME every two
+seconds. Select a zone to show its live forecast.
 
 The API supplies each zone's current danger level, validity dates, danger color,
 warning metadata, and general travel advice. It does not supply the full zone
