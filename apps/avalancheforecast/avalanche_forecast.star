@@ -231,7 +231,7 @@ def main(config):
         render.Text(validity_label(props, compact = True), font = "tom-thumb", color = "#ffffff"),
     ]
     if warning:
-        children.append(render.Text("WARNING - CHECK FORECAST", font = "tom-thumb", color = "#ff3333"))
+        children.append(render.Text("CHECK FORECAST", font = "tom-thumb", color = "#ff3333"))
     return render_centered_column(children)
 
 

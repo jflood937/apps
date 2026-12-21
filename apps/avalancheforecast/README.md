@@ -6,6 +6,9 @@ setup, choose one of the eight GNFAC zones from the list. The default **Test
 mode** cycles through LOW, MODERATE, CONSIDERABLE, HIGH, and EXTREME every two
 seconds. Select a zone to show its live forecast.
 
+When an official avalanche warning is active, the compact display shows a red
+**CHECK FORECAST** prompt so it fits on the 64×32 panel.
+
 The API supplies each zone's current danger level, validity dates, danger color,
 warning metadata, and general travel advice. It does not supply the full zone
 forecast's avalanche problems, aspects, likelihood, size, elevation breakdown,
