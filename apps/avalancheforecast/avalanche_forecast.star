@@ -28,12 +28,12 @@ DANGER_WORDS = [
 ]
 
 DANGER_SIGN_PATTERN = [
-    "001100",
-    "010010",
-    "010010",
-    "111111",
-    "110011",
-    "111111",
+    [0, 0, 1, 1, 0, 0],
+    [0, 1, 0, 0, 1, 0],
+    [0, 1, 0, 0, 1, 0],
+    [1, 1, 1, 1, 1, 1],
+    [1, 1, 0, 0, 1, 1],
+    [1, 1, 1, 1, 1, 1],
 ]
 
 
@@ -114,7 +114,7 @@ def danger_sign_icon(scale):
     for pattern_row in DANGER_SIGN_PATTERN:
         cells = []
         for pixel in pattern_row:
-            color = "#ffc526" if pixel == "1" else "#29272b"
+            color = "#ffc526" if pixel == 1 else "#29272b"
             cells.append(render.Box(width = scale, height = scale, color = color))
         rows.append(render.Row(children = cells))
     return render.Column(children = rows)
