@@ -27,6 +27,15 @@ DANGER_WORDS = [
     ("EXTREME", "#ffffff"),
 ]
 
+DANGER_SIGN_PATTERN = [
+    "001100",
+    "010010",
+    "010010",
+    "111111",
+    "110011",
+    "111111",
+]
+
 
 def fetch_zone(zone_id, debug = False):
     if debug:
@@ -98,6 +107,35 @@ def danger_label(props):
     if level < 1 or level > 5:
         return "NO RATING"
     return danger.upper()
+
+
+def danger_sign_icon(scale):
+    rows = []
+    for pattern_row in DANGER_SIGN_PATTERN:
+        cells = []
+        for pixel in pattern_row:
+            color = "#ffc526" if pixel == "1" else "#29272b"
+            cells.append(render.Box(width = scale, height = scale, color = color))
+        rows.append(render.Row(children = cells))
+    return render.Column(children = rows)
+
+
+def danger_word_widget(danger, color, font):
+    word = render.Text(danger, font = font, color = color)
+    if danger != "HIGH":
+        return word
+
+    scale = 2 if canvas.is2x() else 1
+    return render.Row(
+        children = [
+            danger_sign_icon(scale),
+            render.Box(width = scale * 2, height = scale),
+            word,
+            render.Box(width = scale * 2, height = scale),
+            danger_sign_icon(scale),
+        ],
+        cross_align = "center",
+    )
 
 
 def validity_label(props, compact = False):
@@ -174,13 +212,13 @@ def render_test_mode():
             children = [
                 render.Text("AVALANCHE", font = "5x8", color = "#ffffff"),
                 render.Text("TEST MODE", font = "5x8", color = "#ffffff"),
-                render.Text(danger, font = "terminus-16", color = color),
+                danger_word_widget(danger, color, "terminus-16"),
             ]
         else:
             children = [
                 render.Text("AVALANCHE", font = "tom-thumb", color = "#ffffff"),
                 render.Text("TEST MODE", font = "tom-thumb", color = "#ffffff"),
-                render.Text(danger, font = "5x8", color = color),
+                danger_word_widget(danger, color, "5x8"),
             ]
         frames.append(centered_column_widget(children))
 
@@ -214,7 +252,7 @@ def main(config):
         children = [
             render.Text("AVALANCHE", font = "5x8", color = "#ffffff"),
             render.Text(zone_name.upper(), font = "5x8", color = "#ffffff"),
-            render.Text(danger_name, font = "terminus-16", color = color),
+            danger_word_widget(danger_name, color, "terminus-16"),
         ]
         children.extend([
             render.Text(issued_label(props), font = "5x8", color = "#ffffff"),
@@ -227,7 +265,7 @@ def main(config):
     children = [
         render.Text("AVALANCHE", font = "tom-thumb", color = "#ffffff"),
         render.Text(compact_zone_name(zone_name), font = "tom-thumb", color = "#ffffff"),
-        render.Text(danger_name, font = "5x8", color = color),
+        danger_word_widget(danger_name, color, "5x8"),
         render.Text(validity_label(props, compact = True), font = "tom-thumb", color = "#ffffff"),
     ]
     if warning:
