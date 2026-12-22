@@ -20,11 +20,11 @@ ZONES = [
 ]
 
 DANGER_WORDS = [
-    ("LOW", "#00cc00"),
-    ("MODERATE", "#ffff00"),
-    ("CONSIDERABLE", "#ff9900"),
-    ("HIGH", "#ff2222"),
-    ("EXTREME", "#ffffff"),
+    ("LOW", "#00cc00", 1),
+    ("MODERATE", "#ffff00", 2),
+    ("CONSIDERABLE", "#ff9900", 3),
+    ("HIGH", "#ff2222", 4),
+    ("EXTREME", "#ffffff", 5),
 ]
 
 def fetch_zone(zone_id, debug = False):
@@ -99,21 +99,19 @@ def danger_label(props):
     return danger.upper()
 
 
-def danger_word_widget(danger, color, font):
-    word = render.Text(danger, font = font, color = color)
-    if danger != "HIGH":
-        return word
-
-    return render.Row(
-        children = [
-            render.Text("!!", font = font, color = "#ffc526"),
-            render.Box(width = 2, height = 1),
-            word,
-            render.Box(width = 2, height = 1),
-            render.Text("!!", font = font, color = "#ffc526"),
-        ],
-        cross_align = "center",
-    )
+def danger_status_widget(danger, color, font, level):
+    if level >= 4:
+        return render.Box(
+            width = canvas.width(),
+            color = "#ff0000",
+            child = render.Row(
+                children = [render.Text(danger, font = font, color = "#000000")],
+                main_align = "center",
+                cross_align = "center",
+                expanded = True,
+            ),
+        )
+    return render.Text(danger, font = font, color = color)
 
 
 def validity_label(props, compact = False):
@@ -185,18 +183,18 @@ def centered_column_widget(children):
 
 def render_test_mode():
     frames = []
-    for danger, color in DANGER_WORDS:
+    for danger, color, level in DANGER_WORDS:
         if canvas.is2x():
             children = [
                 render.Text("AVALANCHE", font = "5x8", color = "#ffffff"),
                 render.Text("TEST MODE", font = "5x8", color = "#ffffff"),
-                danger_word_widget(danger, color, "terminus-16"),
+                danger_status_widget(danger, color, "terminus-16", level),
             ]
         else:
             children = [
                 render.Text("AVALANCHE", font = "tom-thumb", color = "#ffffff"),
                 render.Text("TEST MODE", font = "tom-thumb", color = "#ffffff"),
-                danger_word_widget(danger, color, "5x8"),
+                danger_status_widget(danger, color, "5x8", level),
             ]
         frames.append(centered_column_widget(children))
 
@@ -221,16 +219,18 @@ def main(config):
     if validity == "FORECAST EXPIRED" or validity == "VALIDITY NOT PROVIDED" or validity == "OFF SEASON":
         danger_name = "NO RATING"
         color = "#888888"
+        danger_level = -1
     else:
         danger_name = danger_label(props)
         color = danger_color(props)
+        danger_level = props.get("danger_level", -1)
     warning = warning_label(props.get("warning"))
 
     if canvas.is2x():
         children = [
             render.Text("AVALANCHE", font = "5x8", color = "#ffffff"),
             render.Text(zone_name.upper(), font = "5x8", color = "#ffffff"),
-            danger_word_widget(danger_name, color, "terminus-16"),
+            danger_status_widget(danger_name, color, "terminus-16", danger_level),
         ]
         children.extend([
             render.Text(issued_label(props), font = "5x8", color = "#ffffff"),
@@ -243,7 +243,7 @@ def main(config):
     children = [
         render.Text("AVALANCHE", font = "tom-thumb", color = "#ffffff"),
         render.Text(compact_zone_name(zone_name), font = "tom-thumb", color = "#ffffff"),
-        danger_word_widget(danger_name, color, "5x8"),
+        danger_status_widget(danger_name, color, "5x8", danger_level),
         render.Text(validity_label(props, compact = True), font = "tom-thumb", color = "#ffffff"),
     ]
     if warning:

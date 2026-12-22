@@ -1,0 +1,124 @@
+warning: in the working copy of 'apps/avalancheforecast/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/avalancheforecast/avalanche_forecast.star', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/apps/avalancheforecast/README.md b/apps/avalancheforecast/README.md[m
+[1mindex 40e56cb5..5eb27e4c 100644[m
+[1m--- a/apps/avalancheforecast/README.md[m
+[1m+++ b/apps/avalancheforecast/README.md[m
+[36m@@ -8,8 +8,8 @@[m [mseconds. Select a zone to show its live forecast.[m
+ [m
+ When an official avalanche warning is active, the compact display shows a red[m
+ **CHECK FORECAST** prompt so it fits on the 64×32 panel.[m
+[31m-When the danger rating is **HIGH**, it is flanked by two large yellow[m
+[31m-exclamation marks on each side.[m
+[32m+[m[32mWhen the danger rating is **HIGH** or **EXTREME**, the rating appears in black[m
+[32m+[m[32mon a full-width red band.[m
+ [m
+ The API supplies each zone's current danger level, validity dates, danger color,[m
+ warning metadata, and general travel advice. It does not supply the full zone[m
+[1mdiff --git a/apps/avalancheforecast/avalanche_forecast.star b/apps/avalancheforecast/avalanche_forecast.star[m
+[1mindex 46abeeb0..eaf5f747 100644[m
+[1m--- a/apps/avalancheforecast/avalanche_forecast.star[m
+[1m+++ b/apps/avalancheforecast/avalanche_forecast.star[m
+[36m@@ -20,11 +20,11 @@[m [mZONES = [[m
+ ][m
+ [m
+ DANGER_WORDS = [[m
+[31m-    ("LOW", "#00cc00"),[m
+[31m-    ("MODERATE", "#ffff00"),[m
+[31m-    ("CONSIDERABLE", "#ff9900"),[m
+[31m-    ("HIGH", "#ff2222"),[m
+[31m-    ("EXTREME", "#ffffff"),[m
+[32m+[m[32m    ("LOW", "#00cc00", 1),[m
+[32m+[m[32m    ("MODERATE", "#ffff00", 2),[m
+[32m+[m[32m    ("CONSIDERABLE", "#ff9900", 3),[m
+[32m+[m[32m    ("HIGH", "#ff2222", 4),[m
+[32m+[m[32m    ("EXTREME", "#ffffff", 5),[m
+ ][m
+ [m
+ def fetch_zone(zone_id, debug = False):[m
+[36m@@ -99,21 +99,19 @@[m [mdef danger_label(props):[m
+     return danger.upper()[m
+ [m
+ [m
+[31m-def danger_word_widget(danger, color, font):[m
+[31m-    word = render.Text(danger, font = font, color = color)[m
+[31m-    if danger != "HIGH":[m
+[31m-        return word[m
+[31m-[m
+[31m-    return render.Row([m
+[31m-        children = [[m
+[31m-            render.Text("!!", font = font, color = "#ffc526"),[m
+[31m-            render.Box(width = 2, height = 1),[m
+[31m-            word,[m
+[31m-            render.Box(width = 2, height = 1),[m
+[31m-            render.Text("!!", font = font, color = "#ffc526"),[m
+[31m-        ],[m
+[31m-        cross_align = "center",[m
+[31m-    )[m
+[32m+[m[32mdef danger_status_widget(danger, color, font, level):[m
+[32m+[m[32m    if level >= 4:[m
+[32m+[m[32m        return render.Box([m
+[32m+[m[32m            width = canvas.width(),[m
+[32m+[m[32m            color = "#ff0000",[m
+[32m+[m[32m            child = render.Row([m
+[32m+[m[32m                children = [render.Text(danger, font = font, color = "#000000")],[m
+[32m+[m[32m                main_align = "center",[m
+[32m+[m[32m                cross_align = "center",[m
+[32m+[m[32m                expanded = True,[m
+[32m+[m[32m            ),[m
+[32m+[m[32m        )[m
+[32m+[m[32m    return render.Text(danger, font = font, color = color)[m
+ [m
+ [m
+ def validity_label(props, compact = False):[m
+[36m@@ -185,18 +183,18 @@[m [mdef centered_column_widget(children):[m
+ [m
+ def render_test_mode():[m
+     frames = [][m
+[31m-    for danger, color in DANGER_WORDS:[m
+[32m+[m[32m    for danger, color, level in DANGER_WORDS:[m
+         if canvas.is2x():[m
+             children = [[m
+                 render.Text("AVALANCHE", font = "5x8", color = "#ffffff"),[m
+                 render.Text("TEST MODE", font = "5x8", color = "#ffffff"),[m
+[31m-                danger_word_widget(danger, color, "terminus-16"),[m
+[32m+[m[32m                danger_status_widget(danger, color, "terminus-16", level),[m
+             ][m
+         else:[m
+             children = [[m
+                 render.Text("AVALANCHE", font = "tom-thumb", color = "#ffffff"),[m
+                 render.Text("TEST MODE", font = "tom-thumb", color = "#ffffff"),[m
+[31m-                danger_word_widget(danger, color, "5x8"),[m
+[32m+[m[32m                danger_status_widget(danger, color, "5x8", level),[m
+             ][m
+         frames.append(centered_column_widget(children))[m
+ [m
+[36m@@ -221,16 +219,18 @@[m [mdef main(config):[m
+     if validity == "FORECAST EXPIRED" or validity == "VALIDITY NOT PROVIDED" or validity == "OFF SEASON":[m
+         danger_name = "NO RATING"[m
+         color = "#888888"[m
+[32m+[m[32m        danger_level = -1[m
+     else:[m
+         danger_name = danger_label(props)[m
+         color = danger_color(props)[m
+[32m+[m[32m        danger_level = props.get("danger_level", -1)[m
+     warning = warning_label(props.get("warning"))[m
+ [m
+     if canvas.is2x():[m
+         children = [[m
+             render.Text("AVALANCHE", font = "5x8", color = "#ffffff"),[m
+             render.Text(zone_name.upper(), font = "5x8", color = "#ffffff"),[m
+[31m-            danger_word_widget(danger_name, color, "terminus-16"),[m
+[32m+[m[32m            danger_status_widget(danger_name, color, "terminus-16", danger_level),[m
+         ][m
+         children.extend([[m
+             render.Text(issued_label(props), font = "5x8", color = "#ffffff"),[m
+[36m@@ -243,7 +243,7 @@[m [mdef main(config):[m
+     children = [[m
+         render.Text("AVALANCHE", font = "tom-thumb", color = "#ffffff"),[m
+         render.Text(compact_zone_name(zone_name), font = "tom-thumb", color = "#ffffff"),[m
+[31m-        danger_word_widget(danger_name, color, "5x8"),[m
+[32m+[m[32m        danger_status_widget(danger_name, color, "5x8", danger_level),[m
+         render.Text(validity_label(props, compact = True), font = "tom-thumb", color = "#ffffff"),[m
+     ][m
+     if warning:[m

@@ -8,8 +8,8 @@ seconds. Select a zone to show its live forecast.
 
 When an official avalanche warning is active, the compact display shows a red
 **CHECK FORECAST** prompt so it fits on the 64×32 panel.
-When the danger rating is **HIGH**, it is flanked by two large yellow
-exclamation marks on each side.
+When the danger rating is **HIGH** or **EXTREME**, the rating appears in black
+on a full-width red band.
 
 The API supplies each zone's current danger level, validity dates, danger color,
 warning metadata, and general travel advice. It does not supply the full zone
