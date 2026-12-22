@@ -106,11 +106,11 @@ def danger_word_widget(danger, color, font):
 
     return render.Row(
         children = [
-            render.Text("!", font = font, color = "#ffc526"),
+            render.Text("!!", font = font, color = "#ffc526"),
             render.Box(width = 2, height = 1),
             word,
             render.Box(width = 2, height = 1),
-            render.Text("!", font = font, color = "#ffc526"),
+            render.Text("!!", font = font, color = "#ffc526"),
         ],
         cross_align = "center",
     )
