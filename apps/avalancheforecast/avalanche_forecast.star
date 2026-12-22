@@ -183,24 +183,32 @@ def forecast_widget(props, title):
     warning = warning_label(props.get("warning"))
 
     if canvas.is2x():
+        small_font = "5x8"
+        danger_font = "terminus-16"
         children = [
-            marquee_text(title.upper(), "5x8", "#ffffff"),
-            marquee_text(zone_name.upper(), "5x8", "#ffffff"),
-            danger_status_widget(danger_name, color, "terminus-16", danger_level),
-            marquee_text(issued_label(props), "5x8", "#ffffff"),
-            marquee_text(validity, "5x8", "#ffffff"),
+            marquee_text(title.upper(), small_font, "#ffffff"),
+            marquee_text(zone_name.upper(), small_font, "#ffffff"),
+            danger_status_widget(danger_name, color, danger_font, danger_level),
+            marquee_text(issued_label(props), small_font, "#ffffff"),
+            render.Padding(
+                child = marquee_text(validity, small_font, "#ffffff"),
+                pad = (0, 1, 0, 0),
+            ),
         ]
         if warning:
-            children.append(marquee_text(warning, "5x8", "#ff3333"))
+            children.append(marquee_text(warning, small_font, "#ff3333"))
     else:
+        small_font = "tom-thumb"
+        danger_font = "5x8"
         children = [
-            marquee_text(title.upper(), "tom-thumb", "#ffffff"),
-            marquee_text(compact_zone_name(zone_name), "tom-thumb", "#ffffff"),
-            danger_status_widget(danger_name, color, "5x8", danger_level),
-            marquee_text(validity_label(props, compact = True), "tom-thumb", "#ffffff"),
+            marquee_text(title.upper(), small_font, "#ffffff"),
+            marquee_text(compact_zone_name(zone_name), small_font, "#ffffff"),
         ]
+        children.append(danger_status_widget(danger_name, color, danger_font, danger_level))
+        validity_widget = marquee_text(validity_label(props, compact = True), small_font, "#ffffff")
+        children.append(render.Padding(child = validity_widget, pad = (0, 1, 0, 0)))
         if warning:
-            children.append(marquee_text("CHECK FORECAST", "tom-thumb", "#ff3333"))
+            children.append(marquee_text("CHECK FORECAST", small_font, "#ff3333"))
 
     return centered_column_widget(children, main_align = "space_evenly")
 
