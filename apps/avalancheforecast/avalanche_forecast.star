@@ -27,17 +27,6 @@ DANGER_WORDS = [
     ("EXTREME", "#ffffff"),
 ]
 
-DANGER_SIGN_PATTERN = [
-    [0, 0, 0, 1, 0, 0, 0],
-    [0, 0, 1, 1, 1, 0, 0],
-    [0, 1, 1, 0, 1, 1, 0],
-    [1, 1, 1, 0, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 0, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1],
-]
-
-
 def fetch_zone(zone_id, debug = False):
     if debug:
         print("avalancheforecast: requesting %s for zone_id=%s" % (GNFAC_MAP_LAYER_URL, zone_id))
@@ -110,32 +99,18 @@ def danger_label(props):
     return danger.upper()
 
 
-def danger_sign_icon(scale):
-    rows = []
-    for pattern_row in DANGER_SIGN_PATTERN:
-        cells = []
-        for pixel in pattern_row:
-            if pixel == 1:
-                cells.append(render.Box(width = scale, height = scale, color = "#ffc526"))
-            else:
-                cells.append(render.Box(width = scale, height = scale))
-        rows.append(render.Row(children = cells))
-    return render.Column(children = rows)
-
-
 def danger_word_widget(danger, color, font):
     word = render.Text(danger, font = font, color = color)
     if danger != "HIGH":
         return word
 
-    scale = 2 if canvas.is2x() else 1
     return render.Row(
         children = [
-            danger_sign_icon(scale),
-            render.Box(width = scale * 2, height = scale),
+            render.Text("!", font = font, color = "#ffc526"),
+            render.Box(width = 2, height = 1),
             word,
-            render.Box(width = scale * 2, height = scale),
-            danger_sign_icon(scale),
+            render.Box(width = 2, height = 1),
+            render.Text("!", font = font, color = "#ffc526"),
         ],
         cross_align = "center",
     )
