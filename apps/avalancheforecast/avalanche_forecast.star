@@ -112,7 +112,7 @@ def danger_status_widget(danger, color, font, level):
         return render.Box(
             width = canvas.width(),
             height = 16 if canvas.is2x() else 8,
-            color = "#ff0000",
+            color = "#d30000",
             child = marquee_text(danger, font, "#000000"),
         )
     return marquee_text(danger, font, color)
@@ -156,22 +156,6 @@ def warning_label(warning):
     return ""
 
 
-def render_message(message):
-    return render.Root(
-        child = render.Box(
-            width = canvas.width(),
-            height = canvas.height(),
-            child = render.WrappedText(message, font = "tb-8", color = "#ffffff"),
-        ),
-    )
-
-
-def render_centered_column(children):
-    return render.Root(
-        child = centered_column_widget(children),
-    )
-
-
 def centered_column_widget(children, main_align = "center"):
     return render.Box(
         width = canvas.width(),
@@ -185,49 +169,7 @@ def centered_column_widget(children, main_align = "center"):
     )
 
 
-def render_spaced_column(children):
-    return render.Root(
-        delay = 125 if canvas.is2x() else 250,
-        child = centered_column_widget(children, main_align = "space_evenly"),
-    )
-
-
-def render_test_mode(title):
-    frames = []
-    for danger, color, level in DANGER_WORDS:
-        if canvas.is2x():
-            children = [
-                marquee_text(title.upper(), "5x8", "#ffffff"),
-                marquee_text("TEST MODE", "5x8", "#ffffff"),
-                danger_status_widget(danger, color, "terminus-16", level),
-            ]
-        else:
-            children = [
-                marquee_text(title.upper(), "tom-thumb", "#ffffff"),
-                marquee_text("TEST MODE", "tom-thumb", "#ffffff"),
-                danger_status_widget(danger, color, "5x8", level),
-            ]
-        frames.append(centered_column_widget(children))
-
-    return render.Root(
-        delay = 2000,
-        child = render.Animation(children = frames),
-    )
-
-
-def main(config):
-    zone_id = config.get("zone", "test-mode")
-    title = config.get("title", "AVALANCHE")
-    if not title:
-        title = "AVALANCHE"
-    debug = config.bool("debug", False)
-    if zone_id == "test-mode":
-        return render_test_mode(title)
-
-    props = fetch_zone(zone_id, debug)
-    if not props:
-        return render_message("GNFAC forecast unavailable. Check the official forecast site.")
-
+def forecast_widget(props, title):
     zone_name = props.get("name", "Avalanche Forecast")
     validity = validity_label(props)
     if validity == "FORECAST EXPIRED" or validity == "VALIDITY NOT PROVIDED" or validity == "OFF SEASON":
@@ -245,24 +187,98 @@ def main(config):
             marquee_text(title.upper(), "5x8", "#ffffff"),
             marquee_text(zone_name.upper(), "5x8", "#ffffff"),
             danger_status_widget(danger_name, color, "terminus-16", danger_level),
-        ]
-        children.extend([
             marquee_text(issued_label(props), "5x8", "#ffffff"),
             marquee_text(validity, "5x8", "#ffffff"),
-        ])
+        ]
         if warning:
             children.append(marquee_text(warning, "5x8", "#ff3333"))
-        return render_spaced_column(children)
+    else:
+        children = [
+            marquee_text(title.upper(), "tom-thumb", "#ffffff"),
+            marquee_text(compact_zone_name(zone_name), "tom-thumb", "#ffffff"),
+            danger_status_widget(danger_name, color, "5x8", danger_level),
+            marquee_text(validity_label(props, compact = True), "tom-thumb", "#ffffff"),
+        ]
+        if warning:
+            children.append(marquee_text("CHECK FORECAST", "tom-thumb", "#ff3333"))
 
+    return centered_column_widget(children, main_align = "space_evenly")
+
+
+def unavailable_widget(title):
     children = [
-        marquee_text(title.upper(), "tom-thumb", "#ffffff"),
-        marquee_text(compact_zone_name(zone_name), "tom-thumb", "#ffffff"),
-        danger_status_widget(danger_name, color, "5x8", danger_level),
-        marquee_text(validity_label(props, compact = True), "tom-thumb", "#ffffff"),
+        marquee_text(title.upper(), "5x8" if canvas.is2x() else "tom-thumb", "#ffffff"),
+        marquee_text("GNFAC FORECAST", "5x8" if canvas.is2x() else "tom-thumb", "#ffffff"),
+        marquee_text("NO DATA", "5x8" if canvas.is2x() else "tom-thumb", "#ff3333"),
+        marquee_text("CHECK OFFICIAL SITE", "5x8" if canvas.is2x() else "tom-thumb", "#ffffff"),
     ]
-    if warning:
-        children.append(marquee_text("CHECK FORECAST", "tom-thumb", "#ff3333"))
-    return render_spaced_column(children)
+    return centered_column_widget(children, main_align = "space_evenly")
+
+
+def test_forecast_props(danger, color, level, with_validity = True, off_season = False):
+    zone = "America/Denver"
+    now = time.now().in_location(zone)
+    props = {
+        "name": "TEST MODE",
+        "timezone": zone,
+        "danger": danger,
+        "danger_level": level,
+        "color": color,
+        "off_season": off_season,
+        "start_date": now.format("2006-01-02T15:04:05"),
+    }
+    if with_validity:
+        end_time = now + time.parse_duration("24h")
+        props["end_date"] = end_time.format("2006-01-02T15:04:05")
+    return props
+
+
+def append_timed_test_frame(frames, frame, duration_ms, frame_delay):
+    for _ in range(duration_ms // frame_delay):
+        frames.append(frame)
+
+
+def render_test_mode(title):
+    frames = []
+    frame_delay = 125 if canvas.is2x() else 250
+
+    for danger, color, level in DANGER_WORDS:
+        props = test_forecast_props(danger, color, level)
+        append_timed_test_frame(frames, forecast_widget(props, title), 2000, frame_delay)
+
+    no_validity = forecast_widget(test_forecast_props("LOW", "#00cc00", 1, with_validity = False), title)
+    unavailable = unavailable_widget(title)
+    no_report = forecast_widget(test_forecast_props("NO RATING", "#888888", -1, off_season = True), title)
+    append_timed_test_frame(frames, no_validity, 2000, frame_delay)
+    append_timed_test_frame(frames, unavailable, 1000, frame_delay)
+    append_timed_test_frame(frames, no_report, 1000, frame_delay)
+
+    return render.Root(
+        delay = frame_delay,
+        show_full_animation = True,
+        child = render.Animation(children = frames),
+    )
+
+
+def main(config):
+    zone_id = config.get("zone", "test-mode")
+    title = config.get("title", "AVALANCHE")
+    if not title:
+        title = "AVALANCHE"
+    debug = config.bool("debug", False)
+    if zone_id == "test-mode":
+        return render_test_mode(title)
+
+    props = fetch_zone(zone_id, debug)
+    if not props:
+        return render.Root(
+            delay = 125 if canvas.is2x() else 250,
+            child = unavailable_widget(title),
+        )
+    return render.Root(
+        delay = 125 if canvas.is2x() else 250,
+        child = forecast_widget(props, title),
+    )
 
 
 def get_schema():

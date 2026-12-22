@@ -3,10 +3,12 @@
 This app uses the National Avalanche Center's documented public API, filtered
 to the Gallatin National Forest Avalanche Center (GNFAC) forecast zones. During
 setup, choose one of the eight GNFAC zones from the list. The default **Test
-mode** cycles through LOW, MODERATE, CONSIDERABLE, HIGH, and EXTREME every two
-seconds. Select a zone to show its live forecast. The **Display title** setting
-changes the heading at the top of the screen. Each text row scrolls independently
-only when it is wider than the display.
+mode** shows all five danger levels and a missing-validity example for two
+seconds each, plus brief unavailable-data and off-season/no-report examples.
+Test screens use the live forecast layout and scrolling behavior with sample data. Select a zone
+to show its live forecast. The **Display title** setting changes the heading at
+the top of the screen. Each text row scrolls independently only when it is
+wider than the display.
 
 When an official avalanche warning is active, the compact display shows a red
 **CHECK FORECAST** prompt so it fits on the 64×32 panel.
