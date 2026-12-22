@@ -114,8 +114,10 @@ def danger_sign_icon(scale):
     for pattern_row in DANGER_SIGN_PATTERN:
         cells = []
         for pixel in pattern_row:
-            color = "#ffc526" if pixel == 1 else "#29272b"
-            cells.append(render.Box(width = scale, height = scale, color = color))
+            if pixel == 1:
+                cells.append(render.Box(width = scale, height = scale, color = "#ffc526"))
+            else:
+                cells.append(render.Box(width = scale, height = scale))
         rows.append(render.Row(children = cells))
     return render.Column(children = rows)
 
