@@ -187,6 +187,7 @@ def centered_column_widget(children, main_align = "center"):
 
 def render_spaced_column(children):
     return render.Root(
+        delay = 125 if canvas.is2x() else 250,
         child = centered_column_widget(children, main_align = "space_evenly"),
     )
 
