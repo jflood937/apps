@@ -99,20 +99,23 @@ def danger_label(props):
     return danger.upper()
 
 
+def marquee_text(text, font, color):
+    return render.Marquee(
+        width = canvas.width(),
+        align = "center",
+        child = render.Text(text, font = font, color = color),
+    )
+
+
 def danger_status_widget(danger, color, font, level):
     if level >= 4:
         return render.Box(
             width = canvas.width(),
             height = 16 if canvas.is2x() else 8,
             color = "#ff0000",
-            child = render.Row(
-                children = [render.Text(danger, font = font, color = "#000000")],
-                main_align = "center",
-                cross_align = "center",
-                expanded = True,
-            ),
+            child = marquee_text(danger, font, "#000000"),
         )
-    return render.Text(danger, font = font, color = color)
+    return marquee_text(danger, font, color)
 
 
 def validity_label(props, compact = False):
@@ -193,14 +196,14 @@ def render_test_mode(title):
     for danger, color, level in DANGER_WORDS:
         if canvas.is2x():
             children = [
-                render.Text(title.upper(), font = "5x8", color = "#ffffff"),
-                render.Text("TEST MODE", font = "5x8", color = "#ffffff"),
+                marquee_text(title.upper(), "5x8", "#ffffff"),
+                marquee_text("TEST MODE", "5x8", "#ffffff"),
                 danger_status_widget(danger, color, "terminus-16", level),
             ]
         else:
             children = [
-                render.Text(title.upper(), font = "tom-thumb", color = "#ffffff"),
-                render.Text("TEST MODE", font = "tom-thumb", color = "#ffffff"),
+                marquee_text(title.upper(), "tom-thumb", "#ffffff"),
+                marquee_text("TEST MODE", "tom-thumb", "#ffffff"),
                 danger_status_widget(danger, color, "5x8", level),
             ]
         frames.append(centered_column_widget(children))
@@ -238,26 +241,26 @@ def main(config):
 
     if canvas.is2x():
         children = [
-            render.Text(title.upper(), font = "5x8", color = "#ffffff"),
-            render.Text(zone_name.upper(), font = "5x8", color = "#ffffff"),
+            marquee_text(title.upper(), "5x8", "#ffffff"),
+            marquee_text(zone_name.upper(), "5x8", "#ffffff"),
             danger_status_widget(danger_name, color, "terminus-16", danger_level),
         ]
         children.extend([
-            render.Text(issued_label(props), font = "5x8", color = "#ffffff"),
-            render.Text(validity, font = "5x8", color = "#ffffff"),
+            marquee_text(issued_label(props), "5x8", "#ffffff"),
+            marquee_text(validity, "5x8", "#ffffff"),
         ])
         if warning:
-            children.append(render.Text(warning, font = "5x8", color = "#ff3333"))
+            children.append(marquee_text(warning, "5x8", "#ff3333"))
         return render_spaced_column(children)
 
     children = [
-        render.Text(title.upper(), font = "tom-thumb", color = "#ffffff"),
-        render.Text(compact_zone_name(zone_name), font = "tom-thumb", color = "#ffffff"),
+        marquee_text(title.upper(), "tom-thumb", "#ffffff"),
+        marquee_text(compact_zone_name(zone_name), "tom-thumb", "#ffffff"),
         danger_status_widget(danger_name, color, "5x8", danger_level),
-        render.Text(validity_label(props, compact = True), font = "tom-thumb", color = "#ffffff"),
+        marquee_text(validity_label(props, compact = True), "tom-thumb", "#ffffff"),
     ]
     if warning:
-        children.append(render.Text("CHECK FORECAST", font = "tom-thumb", color = "#ff3333"))
+        children.append(marquee_text("CHECK FORECAST", "tom-thumb", "#ff3333"))
     return render_spaced_column(children)
 
 
