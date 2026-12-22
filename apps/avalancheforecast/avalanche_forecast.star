@@ -103,6 +103,7 @@ def danger_status_widget(danger, color, font, level):
     if level >= 4:
         return render.Box(
             width = canvas.width(),
+            height = 16 if canvas.is2x() else 8,
             color = "#ff0000",
             child = render.Row(
                 children = [render.Text(danger, font = font, color = "#000000")],
