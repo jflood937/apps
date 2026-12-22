@@ -169,31 +169,37 @@ def render_centered_column(children):
     )
 
 
-def centered_column_widget(children):
+def centered_column_widget(children, main_align = "center"):
     return render.Box(
         width = canvas.width(),
         height = canvas.height(),
         child = render.Column(
             children = children,
-            main_align = "center",
+            main_align = main_align,
             cross_align = "center",
             expanded = True,
         ),
     )
 
 
-def render_test_mode():
+def render_spaced_column(children):
+    return render.Root(
+        child = centered_column_widget(children, main_align = "space_evenly"),
+    )
+
+
+def render_test_mode(title):
     frames = []
     for danger, color, level in DANGER_WORDS:
         if canvas.is2x():
             children = [
-                render.Text("AVALANCHE", font = "5x8", color = "#ffffff"),
+                render.Text(title.upper(), font = "5x8", color = "#ffffff"),
                 render.Text("TEST MODE", font = "5x8", color = "#ffffff"),
                 danger_status_widget(danger, color, "terminus-16", level),
             ]
         else:
             children = [
-                render.Text("AVALANCHE", font = "tom-thumb", color = "#ffffff"),
+                render.Text(title.upper(), font = "tom-thumb", color = "#ffffff"),
                 render.Text("TEST MODE", font = "tom-thumb", color = "#ffffff"),
                 danger_status_widget(danger, color, "5x8", level),
             ]
@@ -207,9 +213,12 @@ def render_test_mode():
 
 def main(config):
     zone_id = config.get("zone", "test-mode")
+    title = config.get("title", "AVALANCHE")
+    if not title:
+        title = "AVALANCHE"
     debug = config.bool("debug", False)
     if zone_id == "test-mode":
-        return render_test_mode()
+        return render_test_mode(title)
 
     props = fetch_zone(zone_id, debug)
     if not props:
@@ -229,7 +238,7 @@ def main(config):
 
     if canvas.is2x():
         children = [
-            render.Text("AVALANCHE", font = "5x8", color = "#ffffff"),
+            render.Text(title.upper(), font = "5x8", color = "#ffffff"),
             render.Text(zone_name.upper(), font = "5x8", color = "#ffffff"),
             danger_status_widget(danger_name, color, "terminus-16", danger_level),
         ]
@@ -239,23 +248,30 @@ def main(config):
         ])
         if warning:
             children.append(render.Text(warning, font = "5x8", color = "#ff3333"))
-        return render_centered_column(children)
+        return render_spaced_column(children)
 
     children = [
-        render.Text("AVALANCHE", font = "tom-thumb", color = "#ffffff"),
+        render.Text(title.upper(), font = "tom-thumb", color = "#ffffff"),
         render.Text(compact_zone_name(zone_name), font = "tom-thumb", color = "#ffffff"),
         danger_status_widget(danger_name, color, "5x8", danger_level),
         render.Text(validity_label(props, compact = True), font = "tom-thumb", color = "#ffffff"),
     ]
     if warning:
         children.append(render.Text("CHECK FORECAST", font = "tom-thumb", color = "#ff3333"))
-    return render_centered_column(children)
+    return render_spaced_column(children)
 
 
 def get_schema():
     return schema.Schema(
         version = "1",
         fields = [
+            schema.Text(
+                id = "title",
+                name = "Display title",
+                desc = "Short heading shown at the top of the display.",
+                icon = "font",
+                default = "AVALANCHE",
+            ),
             schema.Dropdown(
                 id = "zone",
                 name = "Forecast area",
